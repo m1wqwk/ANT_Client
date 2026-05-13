@@ -1,0 +1,39 @@
+@"
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.sln.docstates
+
+# Build folders
+out/
+build/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+*.cmake
+
+# Compiled files
+*.exe
+*.pdb
+*.ilk
+*.lib
+*.dll
+*.exp
+
+# Logs
+*.log
+
+# Archives
+*.zip
+*.rar
+*.7z
+"@ | Out-File -FilePath .gitignore -Encoding utf8
