@@ -2,27 +2,29 @@ name: Build Application
 
 on:
   push:
-    branches: [ main, master, develop ]
+    branches: [ main, master ]
   pull_request:
-    branches: [ main, master, develop ]
+    branches: [ main, master ]
 
 jobs:
   build:
     runs-on: windows-latest
     
     steps:
-    - name: Скачиваем код
+    - name: Checkout code
       uses: actions/checkout@v4
       
-    - name: Настраиваем CMake
+    - name: Configure CMake
       run: cmake -B build -DCMAKE_BUILD_TYPE=Release
       
-    - name: Собираем проект
+    - name: Build Release
       run: cmake --build build --config Release
       
-    - name: Сохраняем результат
+    - name: Upload artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: ant-client-exe
-        path: build/Release/ant-client.exe
+        name: ant-build
+        path: |
+          build/Release/ant-client.exe
+          build/Release/ant-service.exe
         retention-days: 30
