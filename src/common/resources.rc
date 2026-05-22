@@ -1,7 +1,7 @@
 #include "resource.h"
 #include <windows.h>
 
-IDI_APP_ICON ICON "../assets/app.ico"
+IDI_APP_ICON ICON "../../assets/app.ico"
 
 IDR_TRAY_MENU MENU
 BEGIN

@@ -1,24 +1,75 @@
 ﻿cmake_minimum_required(VERSION 3.20)
-project(ant-client VERSION 1.0 LANGUAGES CXX)
+project(ant-client VERSION 1.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_compile_definitions(UNICODE _UNICODE)
 
-set(SOURCES
-    src/main.cpp
-    src/resources.rc
+set(MIDL_OUT "${CMAKE_CURRENT_BINARY_DIR}")
+
+add_custom_command(
+    OUTPUT "${MIDL_OUT}/service_rpc.h"
+           "${MIDL_OUT}/service_rpc_c.c"
+           "${MIDL_OUT}/service_rpc_s.c"
+    COMMAND midl /nologo /env x64 /Oicf /h service_rpc.h /cstub service_rpc_c.c /sstub service_rpc_s.c "${CMAKE_CURRENT_SOURCE_DIR}/idl/service_rpc.idl"
+    WORKING_DIRECTORY "${MIDL_OUT}"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/idl/service_rpc.idl"
+    COMMENT "Compiling IDL to C code..."
 )
 
-add_executable(${PROJECT_NAME} WIN32 ${SOURCES})
+add_custom_target(rpc_idl_target DEPENDS "${MIDL_OUT}/service_rpc.h" "${MIDL_OUT}/service_rpc_c.c" "${MIDL_OUT}/service_rpc_s.c")
+set_source_files_properties("${MIDL_OUT}/service_rpc_c.c" "${MIDL_OUT}/service_rpc_s.c" PROPERTIES LANGUAGE C)
 
-target_link_libraries(${PROJECT_NAME} PRIVATE 
-    Shell32.lib   
-    User32.lib    
-    Gdi32.lib      
+include_directories("${MIDL_OUT}" "${CMAKE_CURRENT_SOURCE_DIR}/src/common")
+
+set(CLIENT_SOURCES
+    src/client/main.cpp
+    src/client/ui.cpp
+    src/client/rpc_client.cpp
+    "${MIDL_OUT}/service_rpc_c.c"
+    src/common/logging.cpp
+    src/common/resources.rc
+)
+
+add_executable(ant-client WIN32 ${CLIENT_SOURCES})
+add_dependencies(ant-client rpc_idl_target)
+target_link_libraries(ant-client PRIVATE 
+    Shell32.lib 
+    User32.lib 
+    Gdi32.lib 
+    Advapi32.lib 
+    Rpcrt4.lib
+    Credui.lib
 )
 
 if(MSVC)
-    target_compile_options(${PROJECT_NAME} PRIVATE /W4 /utf-8)
+    target_compile_options(ant-client PRIVATE /W4 /utf-8)
+endif()
+
+set(SERVICE_SOURCES
+    src/service/service_main.cpp
+    src/service/license_mgr.cpp
+    src/service/process_mgr.cpp
+    src/service/http_client.cpp
+    src/service/rpc_server.cpp
+    src/service/auth_mgr.cpp
+    "${MIDL_OUT}/service_rpc_s.c"
+    src/common/logging.cpp
+)
+
+add_executable(ant-service ${SERVICE_SOURCES})
+add_dependencies(ant-service rpc_idl_target)
+set_property(TARGET ant-service PROPERTY WIN32_EXECUTABLE OFF)
+target_link_libraries(ant-service PRIVATE 
+    Advapi32.lib 
+    Wtsapi32.lib 
+    Userenv.lib 
+    Rpcrt4.lib
+    Winhttp.lib 
+    Iphlpapi.lib
+)
+
+if(MSVC)
+    target_compile_options(ant-service PRIVATE /W4 /utf-8)
 endif()

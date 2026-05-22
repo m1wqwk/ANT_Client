@@ -1,0 +1,23 @@
+[
+    uuid("5bd76ae0-debb-4ac6-bebc-b5fe832e0001"),
+    version(1.0)
+]
+interface service_rpc
+{
+    long RpcStopService();
+    long RpcRequestClientLaunch(unsigned long sessionId, boolean hidden);
+
+    long RpcLogin([in, string] const wchar_t* username, [in, string] const wchar_t* password);
+    long RpcLogout();
+
+    long RpcGetAuthStatus([out, string] wchar_t** username);
+
+    long RpcActivateLicense([in, string] const wchar_t* key);
+
+    long RpcGetLicenseStatus(
+        [out, string] wchar_t** expirationDate,
+        [out, string] wchar_t** productName
+    );
+
+    long RpcStartScan([in, string] const wchar_t* path);
+}
