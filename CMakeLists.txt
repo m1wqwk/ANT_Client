@@ -49,8 +49,11 @@ endif()
 
 set(SERVICE_SOURCES
     src/service/service_main.cpp
+    src/service/license_mgr.cpp
     src/service/process_mgr.cpp
+    src/service/http_client.cpp
     src/service/rpc_server.cpp
+    src/service/auth_mgr.cpp
     "${MIDL_OUT}/service_rpc_s.c"
     src/common/logging.cpp
 )
@@ -63,6 +66,8 @@ target_link_libraries(ant-service PRIVATE
     Wtsapi32.lib 
     Userenv.lib 
     Rpcrt4.lib
+    Winhttp.lib 
+    Iphlpapi.lib
 )
 
 if(MSVC)
